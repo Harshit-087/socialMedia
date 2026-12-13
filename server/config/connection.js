@@ -14,7 +14,13 @@ const connectionDb=async()=>{
 }
 
 
-const redis = new Redis(process.env.REDIS_URL);
+ const redis = new Redis(process.env.REDIS_URL, {
+      keyPrefix: 'projA:',
+  maxRetriesPerRequest: null,
+  enableReadyCheck: false,
+  keepAlive: 10000,
+});
+
 
 redis.on("connect", () => console.log("Redis connected"));
 redis.on("error", (err) => console.error("Redis error:", err));

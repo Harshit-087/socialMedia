@@ -33,7 +33,6 @@ export  const io = new Server(server,{
   }
 })
 
-app.use(express.json())
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -45,7 +44,11 @@ app.use(cors({
   credentials: true
 }));
 
+
+
 app.use(cookieParser());
+app.use(express.json())
+
 
 // pino logger 
 // app.use((req, res, next) => {

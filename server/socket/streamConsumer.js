@@ -1,53 +1,55 @@
-//  consumer (worker) *******
-// function **runs in the background**, constantly checking the "To-Do List" (Stream) and **saving items to MongoDB**.
-
 import { redis } from "../config/connection.js";
 import Message from "../models/message.schema.js";
 
-export const startStreamConsumer = async()=>{
-    console.log("Redis Stream Consumer started...");
-    
-    let lastId ="0"
+// Dedicated connection so BLOCK doesn't stall rate-limiter or normal commands
+const streamRedis = redis.duplicate();
+streamRedis.on("error", (err) => {
+  console.error("Stream Redis error:", err.message);
+});
 
-    while(true){
-        try{
-            // BLOCK 5000: Wait up to 5 seconds for a new message
-           // '$': Only read messages that arrive AFTER we start listening
-           // '0' means: Start from the very first message in the stream
-            const response = await redis.xread("BLOCK",1000,"STREAMS","chat_stream",lastId)
-            console.log("Stream response:", response);
+export const startStreamConsumer = async () => {
+  console.log("Redis Stream Consumer started...");
 
-            if (response) {
+  let lastId = "0";
+
+  while (true) {
+    try {
+      // Wait up to 5 seconds for new messages
+      const response = await streamRedis.xread(
+       
+        "STREAMS",
+        "chat_stream",
+        lastId
+      );
+
+      if (response) {
         const [_streamName, messages] = response[0];
-            
-        for(const [id,fields] of messages){
 
-            // Fields come as a flat array: ['key', 'value', 'key', 'value']
-          // Let's turn it into a nice object
-            const data={};
-           if (Array.isArray(fields)) {
-        for (let i = 0; i < fields.length; i += 2) {
-            data[fields[i]] = fields[i + 1];
+        for (const [id, fields] of messages) {
+          let data = {};
+
+          if (Array.isArray(fields)) {
+            for (let i = 0; i < fields.length; i += 2) {
+              data[fields[i]] = fields[i + 1];
+            }
+          } else {
+            data = fields;
+          }
+
+          await Message.create(data);
+          console.log("Message saved to MongoDB:", data);
+
+          lastId = id;
+          await streamRedis.xdel("chat_stream", id);
         }
-    } else {
-        // If it's already an object, just use it
-        data = fields;
+      }else{
+        // No new messages: wait 1.5s before checking again
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+    } catch (error) {
+      console.error("stream consumer error:", error.message);
+      // Pause 2s before retrying so ioredis has time to reconnect cleanly
+      await new Promise((resolve) => setTimeout(resolve, 2000));
     }
-
-            // Save to MongoDB
-            await Message.create(data);
-                console.log("Message saved to MongoDB:", data);
-                
-             // 3. Update our pointer to THIS message ID
-                    // The next xread will ask for messages GREATER than this ID
-                    lastId = id;
-
-            // Remove from stream so it doesn't grow forever    
-            await redis.xdel("chat_stream",id);    
-        }}
-
-        }catch(error){
-            console.log("stream consumer error:",error)
-        }
-    }
-}
+  }
+};
