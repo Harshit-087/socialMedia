@@ -4,7 +4,7 @@ import {createLike,deleteLike,getLikes,myLikes} from "../controllers/like.contro
 import cors from "cors"
 
 const likeRouter =express.Router();
-likeRouter.use(cors())
+
 
 likeRouter.post("/like",createLike)
 likeRouter.post("/deletelike",deleteLike)

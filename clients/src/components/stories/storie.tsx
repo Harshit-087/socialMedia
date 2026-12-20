@@ -49,7 +49,7 @@ export default function Stories(){
         const [_,id,token] =queryKey as [string , string ,string]
        
         const res=await storyQuery.fetchStory(id,token);
-        console.log("query story Data",res.data)
+       
         return res.data;
       }
     })

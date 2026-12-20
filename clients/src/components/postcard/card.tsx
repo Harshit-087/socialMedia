@@ -90,7 +90,8 @@ export default function PostCard() {
     queryKey: ["getLikes",token],
     queryFn: async () => {
       const res = await likeQuery.fetchingLikes(token);
-      return res.data?.count;
+  
+      return res.data?.data;
     }
   })
 

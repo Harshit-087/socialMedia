@@ -3,7 +3,7 @@ import {followAccount,followingAccount,followers,followersAccounts,followedAccou
 import cors from "cors"
 
 const followRouter =express.Router();
-followRouter.use(cors())
+
 
 followRouter.post("/follow",followAccount)
 followRouter.get("/following",followingAccount)

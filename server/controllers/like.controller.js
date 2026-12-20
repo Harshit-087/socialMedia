@@ -77,6 +77,7 @@ export const deleteLike = async(req,res)=>{
 
 // all like created by all user --> used for showing count ..
 export const getLikes= async(req,res)=>{
+    console.log("getLikes called")
 
     //fetching like count from cache
     const key = "likes_count";

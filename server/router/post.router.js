@@ -1,10 +1,9 @@
 import express from "express"
 import {createPost,allPost,showPosts,deletePost,CreateCommunityPost,communityPost,fetchCommunityPost} from "../controllers/post.controller.js"
 
-import cors from "cors"
 
 const postRouter =express.Router();
-postRouter.use(cors())
+
 
 postRouter.post("/uploadPost",createPost)
 

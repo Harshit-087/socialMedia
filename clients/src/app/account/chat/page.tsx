@@ -67,13 +67,13 @@ export default function ChatDashboard() {
   const socketRef = useRef<Socket | null>(null);
 
   // fetch following list
-  const { data: following, isLoading: followingLoading } = useQuery<Account[]>({
+  const { data: following, isLoading: followingLoading } = useQuery<[]>({
    queryKey: ["following", userId,token],
     queryFn:async () => {
       if (!userId || !token) throw new Error("invalid id");
       const res = await followQuery.fetchFollowingAccounts(userId,token);
-     console.log("following",res.data)
-      return res.data.data;
+   
+      return res.data.data.following;
     },
      enabled: !!userId 
 });
@@ -85,7 +85,7 @@ export default function ChatDashboard() {
     queryFn:async () => {
       if (!userId || !token) throw new Error("invalid id");
       const res = await followQuery.fetchFollowerAccounts(userId,token);
-      console.log("follower",res.data)
+  
       return res.data.data;
     },
      enabled: !!userId 
@@ -93,6 +93,7 @@ export default function ChatDashboard() {
 
 //Use a Map or a filter to ensure unique IDs. If user A follows user B and user B follows user A, that person will appear twice
 useEffect(() => {
+
   const combined = [...(following ?? []), ...(follower ?? [])];
   const unique = Array.from(new Map(combined.map(item => [
     item.followerId?._id || item.followingId?._id, 
@@ -141,7 +142,6 @@ const handleSubmit = useCallback(
       if (!value || !userId || !activeChat.id) return;
     
     const convId = getConvId(userId, activeChat.id);
-
     // Emit to server
     socketRef.current?.emit("chat-message", {
       message: value,

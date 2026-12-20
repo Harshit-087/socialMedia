@@ -91,19 +91,19 @@ export const allPost=async(req,res)=>{
 
 export const deletePost=async(req,res)=>{
    try{   
-
     
-         const validationResponse  = validator.deletePostSchema.safeParse(req.body)
+         const validationResponse  = validator.deletePostSchema.safeParse(req.body.data)
   if(!validationResponse.success){
     return res.status(400).json({msg:"validation error" ,error:validationResponse.error.issues})
   }
 
-  const data = validationResponse.data
+  const {public_Id} = validationResponse.data;
+  const userId = req.user.id;
 
-  await redis.del(`posts:${data.userId}`);
+  await redis.del(`posts:${userId}`);
   await redis.del("all_posts");
 
-    const deletedpost =await Post.deleteOne({media:{$elemMatch:{publicId:data.media.publicId}}});
+    const deletedpost =await Post.deleteOne({media:{$elemMatch:{publicId:public_Id}}});
     return res.status(200).json({msg:"deleted successfully"}) 
   }catch(err){
     return res.status(500).json({msg:"server error in deleting post"})
