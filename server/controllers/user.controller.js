@@ -53,7 +53,7 @@ export const Signin = async(req,res)=>{
    
     // validation
     const validationResult = validator.validateUserSignin.safeParse(req.body);
-    
+    console.log("validation result",validationResult)
     if(!validationResult.success){
         return res.status(400).json({msg:"validation error",error:validationResult.error.issues})
     }
@@ -66,16 +66,16 @@ export const Signin = async(req,res)=>{
 }
 
     const isPasswordValid = await bcrypt.compare(data.password,userExist.password)
-
+    console.log("is password valid",isPasswordValid)
     if(!isPasswordValid) {
       return  res.status(401).json({msg:"invalid credentials"})
     }
     // creating refresh token
     const refreshToken= GenerateRefreshToken({email:data.email,id:userExist._id})
-
+   console.log("refresh token ",refreshToken)
     //creating access token
     const accessToken = GenerateAccessToken({id:userExist._id})
-    
+    console.log("access token",accessToken)
     res.cookie("token", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production", // required for HTTPS
@@ -83,6 +83,7 @@ export const Signin = async(req,res)=>{
   maxAge: 1000 * 60 * 60 * 24, // 1 day
 });
     const userResponse = userExist.toObject();
+    console.log(userResponse)
     delete userResponse.password;
     return res.status(200).json({ 
         msg:"login success",
