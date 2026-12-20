@@ -97,6 +97,19 @@ const userSlice = createSlice({
             localStorage.removeItem("user")
             }
         },
+        // inside reducers: { ... }
+setToken: (state, action: PayloadAction<string>) => {
+  state.token = action.payload;
+
+  // keep localStorage in sync, or loginFromStorage restores a stale token on reload
+  if (typeof window !== "undefined") {
+    const stored = localStorage.getItem("user");
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      localStorage.setItem("user", JSON.stringify({ ...parsed, token: action.payload }));
+    }
+  }
+},
         
          loginFromStorage:(state)=>{
             if(typeof window !== "undefined"){
@@ -111,5 +124,5 @@ const userSlice = createSlice({
     }
 })
 
-export const {addLogin,addSignup,addLogout,loginFromStorage} = userSlice.actions;
+export const {addLogin,addSignup,addLogout,loginFromStorage,setToken} = userSlice.actions;
 export default userSlice.reducer;

@@ -22,6 +22,6 @@ export const findPost = z.object({
 
 
 export const deletePostSchema = z.object({
-  publicId: z.string(),
-  userId: z.string().regex(/^[0-9a-fA-F]{24}$/),
+  public_Id: z.string(),
+
 })

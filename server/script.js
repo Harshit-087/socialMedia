@@ -1,3 +1,5 @@
+import dotenv from 'dotenv';
+dotenv.config()
 import express from "express";
 import {createServer} from "node:http"
 import cors from "cors";
@@ -5,7 +7,6 @@ import cookieParser from "cookie-parser"
 import {Server} from "socket.io"
 import router from "./router/router.js";
 import  {connectionDb}  from "./config/connection.js";
-import dotenv from 'dotenv'
 import Message from "./models/message.schema.js";
 // import {logger} from "./monitor/pino.js"
 // import {requestCounter} from "./monitor/promClient.js"
@@ -13,26 +14,16 @@ import Message from "./models/message.schema.js";
 import mongoose from "mongoose";
 import { SocketMain } from "./socket/socketMain.js";
 import { startStreamConsumer } from "./socket/streamConsumer.js";
-dotenv.config()
+
 
 const app = express();
 connectionDb();
-const server = createServer(app);
 
 const allowedOrigins = [
   process.env.ORIGIN1,
  process.env.ORIGIN2// your machine's IP for mobile testing
  
 ].filter(Boolean);
-
-export  const io = new Server(server,{
-  cors:{
-     origin: allowedOrigins,
-    methods: ["GET", "POST"],
-    credentials: true,
-  }
-})
-
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -49,6 +40,22 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json())
 
+app.use("/", router);
+
+const server = createServer(app);
+
+
+
+export  const io = new Server(server,{
+  cors:{
+     origin: allowedOrigins,
+    methods: ["GET", "POST"],
+    credentials: true,
+  }
+})
+
+
+
 
 // pino logger 
 // app.use((req, res, next) => {
@@ -64,7 +71,7 @@ app.use(express.json())
 //   requestCounter.inc();
 //   next();
 // });
-app.use("/", router);
+
 
 // metrica endpoint 
 // app.get("/metrics", async (req, res) => {
@@ -130,8 +137,8 @@ startStreamConsumer();
 
 // connect kafka first 
 
-server.listen(5000,"0.0.0.0", () => {         // then start server..
-  console.log("Server running on port 5000");
+server.listen(5100,"0.0.0.0", () => {         // then start server..
+  console.log("Server running on port 5100");
 });
 
 
