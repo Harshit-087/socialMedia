@@ -17,7 +17,7 @@ export const userQuery={
         )
     },
     signup:async(data:formData)=>{
-        return await axiosInstance.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/register`,
+        return await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/register`,
             data,{
                 withCredentials:true
             })

@@ -72,8 +72,8 @@ export default function ChatDashboard() {
     queryFn:async () => {
       if (!userId || !token) throw new Error("invalid id");
       const res = await followQuery.fetchFollowingAccounts(userId,token);
-   
-      return res.data.data.following;
+     console.log("following list",res)
+      return res.data.data;
     },
      enabled: !!userId 
 });
@@ -85,7 +85,7 @@ export default function ChatDashboard() {
     queryFn:async () => {
       if (!userId || !token) throw new Error("invalid id");
       const res = await followQuery.fetchFollowerAccounts(userId,token);
-  
+   console.log("follower list",res)
       return res.data.data;
     },
      enabled: !!userId 
