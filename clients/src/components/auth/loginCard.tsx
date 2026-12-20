@@ -9,6 +9,8 @@ import { addLogin } from "@/store/reducer";
 import toast from "react-hot-toast";
 import { AxiosResponse } from "axios";
 import Link from "next/link";
+import {axiosInstance} from "@/app/api/axiosInstance"
+import { Loader2, Sparkles } from "lucide-react";
 
 interface LoginResponse {
   msg: string;
@@ -34,6 +36,7 @@ export default function LoginCard() {
   const dispatch = useDispatch();
   const router = useRouter();
 
+  const  [loading,setLoading] = useState<boolean>()
   const [formData, setFormData] = useState<Data>({
     email: "",
     password: "",
@@ -83,6 +86,22 @@ export default function LoginCard() {
 
     loginMutation.mutate(formData);
   };
+
+  const handleDemoLogin= async()=>{
+    try{
+      setLoading(true);
+     const res =  await axiosInstance.post(`/signin`,{
+        email:process.env.NEXT_PUBLIC_EMAIL,
+        password:process.env.NEXT_PUBLIC_PASSWORD
+      })
+      dispatch(addLogin(res.data));
+       router.push("/account/dashboard");
+    }catch(err){
+         toast.error("Demo login failed");
+    }finally{
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="w-full max-w-md px-4 sm:px-0">
@@ -169,6 +188,39 @@ export default function LoginCard() {
               )}
             </button>
           </form>
+            
+           
+
+{/* Divider */}
+<div className="my-5 flex items-center gap-3">
+  <div className="h-px flex-1 bg-white/10" />
+  <span className="text-xs uppercase tracking-wider text-zinc-500">or</span>
+  <div className="h-px flex-1 bg-white/10" />
+</div>
+
+{/* Demo button */}
+<button
+  type="button"
+  onClick={handleDemoLogin}
+  disabled={loading}
+  className="group flex w-full items-center justify-center gap-2 rounded-xl border border-blue-500/40 bg-gradient-to-r from-blue-600/20 to-indigo-600/20 px-4 py-3 text-sm font-semibold text-blue-200 transition-all duration-200 hover:border-blue-400 hover:from-blue-600/40 hover:to-indigo-600/40 hover:text-white hover:shadow-lg hover:shadow-blue-500/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:shadow-none"
+>
+  {loading ? (
+    <>
+      <Loader2 className="h-4 w-4 animate-spin" />
+      Waking up server, ~30s...
+    </>
+  ) : (
+    <>
+      <Sparkles className="h-4 w-4 transition-transform group-hover:rotate-12" />
+      Try Demo, no signup needed
+    </>
+  )}
+</button>
+
+<p className="mt-2 text-center text-xs text-zinc-500">
+  Explore with a pre-made account
+</p>
 
           <div className="mt-8 text-center text-xs text-gray-500 sm:text-sm dark:text-gray-400">
             Don&apos;t have an account?{" "}
